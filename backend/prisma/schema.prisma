@@ -1,0 +1,117 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  CLIENT
+  COACH
+  ADMIN
+}
+
+model User {
+  id              String        @id @default(cuid())
+  email           String        @unique
+  passwordHash    String?
+  fullName        String
+  role            UserRole      @default(CLIENT)
+  preferences     Json?
+  healthGoals     Json?
+  oauthProvider   String?
+  oauthProviderId String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  coachProfile    CoachProfile?
+  appointmentsAsClient Appointment[] @relation("ClientAppointments")
+  appointmentsAsCoach  Appointment[] @relation("CoachAppointments")
+  metrics         HealthMetric[]
+  goals           Goal[]
+  sentMessages    Message[]     @relation("SentMessages")
+  receivedMessages Message[]    @relation("ReceivedMessages")
+  payments        Payment[]
+}
+
+model CoachProfile {
+  id             String   @id @default(cuid())
+  userId         String   @unique
+  specializations String[]
+  qualifications String[]
+  bio            String?
+  availability   Json?
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Content {
+  id          String   @id @default(cuid())
+  title       String
+  slug        String   @unique
+  type        String
+  body        String
+  categories  String[]
+  tags        String[]
+  published   Boolean  @default(false)
+  authorId    String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Appointment {
+  id         String   @id @default(cuid())
+  clientId   String
+  coachId    String
+  startTime  DateTime
+  endTime    DateTime
+  status     String   @default("scheduled")
+  notes      String?
+  createdAt  DateTime @default(now())
+  client     User     @relation("ClientAppointments", fields: [clientId], references: [id], onDelete: Cascade)
+  coach      User     @relation("CoachAppointments", fields: [coachId], references: [id], onDelete: Cascade)
+}
+
+model Payment {
+  id            String   @id @default(cuid())
+  userId        String
+  amount        Int
+  currency      String   @default("INR")
+  packageName   String
+  status        String   @default("created")
+  provider      String   @default("razorpay")
+  providerOrderId String?
+  createdAt     DateTime @default(now())
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model HealthMetric {
+  id          String   @id @default(cuid())
+  userId      String
+  weightKg    Float?
+  calories    Int?
+  activityMin Int?
+  notes       String?
+  loggedAt    DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Goal {
+  id          String   @id @default(cuid())
+  userId      String
+  title       String
+  targetValue Float?
+  unit        String?
+  status      String   @default("active")
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Message {
+  id          String   @id @default(cuid())
+  senderId    String
+  receiverId  String
+  message     String
+  createdAt   DateTime @default(now())
+  sender      User     @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver    User     @relation("ReceivedMessages", fields: [receiverId], references: [id], onDelete: Cascade)
+}

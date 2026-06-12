@@ -1,0 +1,6 @@
+node_modules
+*.log
+.env
+backend/dist
+frontend/.next
+coverage
