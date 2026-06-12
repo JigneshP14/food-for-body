@@ -1,0 +1,28 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  background: #ffffff;
+  color: #1a1a1a;
+  font-family: Inter, Poppins, system-ui, sans-serif;
+}
+
+.card-3d {
+  background: white;
+  border: 1px solid #e8f7fa;
+  border-radius: 1rem;
+  box-shadow: 0 20px 40px -24px rgba(0, 188, 212, 0.4);
+  transform: translateZ(0);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.card-3d:hover {
+  transform: translateY(-4px) scale(1.01);
+  box-shadow: 0 28px 48px -26px rgba(0, 188, 212, 0.52);
+}
